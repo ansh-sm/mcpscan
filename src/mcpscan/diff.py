@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
 
 from pydantic import BaseModel, Field
 
@@ -31,15 +30,15 @@ class DiffReport(BaseModel):
     baseline_grade: PostureGrade
     current_grade: PostureGrade
 
-    new_findings: List[Finding] = Field(
+    new_findings: list[Finding] = Field(
         default_factory=list,
         description="Vulnerabilities present in current scan but absent in baseline (regressions)",
     )
-    resolved_findings: List[Finding] = Field(
+    resolved_findings: list[Finding] = Field(
         default_factory=list,
         description="Vulnerabilities present in baseline that have been remediated in current scan",
     )
-    unresolved_findings: List[Finding] = Field(
+    unresolved_findings: list[Finding] = Field(
         default_factory=list,
         description="Vulnerabilities present in both baseline and current scans",
     )
@@ -58,9 +57,9 @@ class DiffReport(BaseModel):
         return self.score_delta > 0 and len(self.new_findings) == 0
 
 
-def _build_fingerprint_map(findings: List[Finding]) -> Dict[str, Finding]:
+def _build_fingerprint_map(findings: list[Finding]) -> dict[str, Finding]:
     """Map SHA-256 finding fingerprints to finding instances."""
-    res: Dict[str, Finding] = {}
+    res: dict[str, Finding] = {}
     for f in findings:
         fp = compute_finding_fingerprint(
             f.rule_id,

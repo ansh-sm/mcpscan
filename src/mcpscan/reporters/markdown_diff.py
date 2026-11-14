@@ -1,6 +1,6 @@
 """Markdown diff report generator for GitHub Pull Request security reviews."""
 
-from typing import List
+
 from mcpscan.diff import DiffReport
 from mcpscan.models import Severity
 
@@ -18,7 +18,7 @@ class MarkdownDiffReporter:
 
     def generate(self, diff: DiffReport) -> str:
         """Convert a DiffReport into a structured Markdown document."""
-        sections: List[str] = []
+        sections: list[str] = []
 
         # 1. Header Banner
         delta_str = f"+{diff.score_delta}" if diff.score_delta > 0 else f"{diff.score_delta}"

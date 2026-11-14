@@ -1,7 +1,7 @@
 """Unit tests verifying packaging, GitHub Action schema, Dockerfile, and pre-commit hook."""
 
 from pathlib import Path
-import pytest
+
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +89,7 @@ def test_release_workflow_exists():
 def test_version_consistency():
     """mcpscan.__version__ must match pyproject.toml declaration."""
     import tomllib
+
     import mcpscan
 
     pyproject_file = REPO_ROOT / "pyproject.toml"

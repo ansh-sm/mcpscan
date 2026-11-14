@@ -28,7 +28,7 @@ CMD_VULN_SERVER = (
 async def test_e2e_clean_server(tmp_path):
     connector = MCPConnector(timeout=10.0)
     manifest = await connector.connect_stdio(CMD_SMOKE_SERVER)
-    
+
     engine = SecurityEngine()
     report = engine.audit(manifest)
 
@@ -51,7 +51,7 @@ async def test_e2e_clean_server(tmp_path):
 async def test_e2e_vulnerable_server(tmp_path):
     connector = MCPConnector(timeout=10.0)
     manifest = await connector.connect_stdio(CMD_VULN_SERVER)
-    
+
     engine = SecurityEngine()
     report = engine.audit(manifest)
 

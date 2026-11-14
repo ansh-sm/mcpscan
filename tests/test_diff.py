@@ -1,7 +1,7 @@
 """Unit tests for report diffing, posture regressions, and CI/CD PR gate integration."""
 
 import json
-from pathlib import Path
+
 import pytest
 from typer.testing import CliRunner
 

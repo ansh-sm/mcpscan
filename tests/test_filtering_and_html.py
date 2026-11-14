@@ -20,7 +20,7 @@ CMD_VULN_SERVER = (
 async def test_html_dashboard_generation(tmp_path):
     connector = MCPConnector(timeout=10.0)
     manifest = await connector.connect_stdio(CMD_VULN_SERVER)
-    
+
     engine = SecurityEngine()
     report = engine.audit(manifest)
 
@@ -39,7 +39,7 @@ async def test_html_dashboard_generation(tmp_path):
 async def test_rule_filtering_select_and_ignore():
     connector = MCPConnector(timeout=10.0)
     manifest = await connector.connect_stdio(CMD_VULN_SERVER)
-    
+
     engine = SecurityEngine()
 
     # 1. Test selecting only MCP-SEC-001

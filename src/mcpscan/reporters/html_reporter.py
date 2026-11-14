@@ -2,10 +2,10 @@
 
 import html
 import json
-from typing import Dict, List
+
 from mcpscan import __version__
 from mcpscan.config import compute_finding_fingerprint
-from mcpscan.models import AssessmentReport, Finding, PostureGrade, Severity
+from mcpscan.models import AssessmentReport, PostureGrade, Severity
 
 
 class HtmlReporter:
@@ -41,7 +41,7 @@ class HtmlReporter:
         dash_offset = score_circumference - (report.score / 100.0) * score_circumference
 
         # Count severities
-        sev_counts: Dict[str, int] = {s.value: 0 for s in Severity}
+        sev_counts: dict[str, int] = {s.value: 0 for s in Severity}
         for f in report.findings:
             sev_counts[f.severity.value] = sev_counts.get(f.severity.value, 0) + 1
 
@@ -61,7 +61,7 @@ class HtmlReporter:
             """
 
         # Build cards
-        cards_html: List[str] = []
+        cards_html: list[str] = []
         for i, f in enumerate(report.findings, 1):
             sev_style = self.SEVERITY_STYLES.get(f.severity, self.SEVERITY_STYLES[Severity.INFO])
             conf_val = f.confidence.value
@@ -88,8 +88,6 @@ class HtmlReporter:
             cwe_badge = f'<span class="pill-tag pill-cwe">{html.escape(f.cwe)}</span>' if f.cwe else ""
             owasp_badge = f'<span class="pill-tag pill-owasp">{html.escape(f.owasp_llm)}</span>' if f.owasp_llm else ""
 
-            waiver_yaml = f'- fingerprint: "{fp}"\\n  reason: "Accepted risk for {html.escape(f.location.target_name)}"'
-
             cards_html.append(f"""
             <div class="finding-card" data-severity="{f.severity.value}" data-rule="{f.rule_id}" data-search="{html.escape((f.title + ' ' + f.rule_id + ' ' + f.location.target_name + ' ' + f.description).lower())}">
                 <div class="finding-header">
@@ -108,11 +106,11 @@ class HtmlReporter:
                         <span class="fingerprint-tag" title="Finding Fingerprint for waivers">FP: {fp[:8]}...</span>
                     </div>
                 </div>
-                
+
                 <div class="finding-body">
                     <h3 class="finding-title">{html.escape(f.title)}</h3>
                     <p class="finding-description">{html.escape(f.description)}</p>
-                    
+
                     {evidence_block}
 
                     <div class="detail-section">
@@ -170,7 +168,7 @@ class HtmlReporter:
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
         body {{
             background-color: var(--bg-base);
-            background-image: 
+            background-image:
                 radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
                 radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%),
                 radial-gradient(at 50% 100%, rgba(244, 63, 94, 0.05) 0px, transparent 60%);
