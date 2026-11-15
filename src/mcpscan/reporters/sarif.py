@@ -6,6 +6,7 @@ from typing import Any
 from mcpscan import __version__
 from mcpscan.config import compute_finding_fingerprint
 from mcpscan.models import AssessmentReport, Severity
+from mcpscan.reporters.file_utils import write_report_text
 
 
 class SarifReporter:
@@ -132,5 +133,4 @@ class SarifReporter:
     def save(self, report: AssessmentReport, output_path: str) -> None:
         """Serialize SARIF 2.1.0 document to a file."""
         sarif_data = self.generate(report)
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(sarif_data, f, indent=2)
+        write_report_text(output_path, json.dumps(sarif_data, indent=2))

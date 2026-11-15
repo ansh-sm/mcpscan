@@ -74,7 +74,7 @@ class SuppressionEntry(BaseModel):
 class OutputDefaults(BaseModel):
     """Default export paths for reporter formats."""
 
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
     sarif: str | None = None
     json_path: str | None = Field(None, alias="json")
@@ -95,6 +95,8 @@ class ScanConfig(BaseModel):
     ignore: list[str] = Field(default_factory=list, description="Rule IDs to skip")
     suppress: list[SuppressionEntry] = Field(default_factory=list, description="Finding suppressions")
     output: OutputDefaults = Field(default_factory=OutputDefaults, description="Default export paths")
+
+    model_config = ConfigDict(extra="forbid")
 
     @field_validator("select", "ignore", mode="before")
     @classmethod

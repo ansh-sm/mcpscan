@@ -6,6 +6,7 @@ Slack/Discord sharing, and static documentation embedding.
 
 
 from mcpscan.models import AssessmentReport, Finding, PostureGrade, Severity
+from mcpscan.reporters.file_utils import write_report_text
 
 
 class MarkdownReporter:
@@ -66,8 +67,7 @@ class MarkdownReporter:
     def save(self, report: AssessmentReport, output_path: str) -> None:
         """Write Markdown report to file."""
         content = self.generate(report)
-        with open(output_path, "w", encoding="utf-8") as f:
-            f.write(content)
+        write_report_text(output_path, content)
 
     def _render_header(self, report: AssessmentReport) -> str:
         grade_badge = self.GRADE_BADGES.get(report.grade, report.grade.value)

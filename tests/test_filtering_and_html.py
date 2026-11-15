@@ -7,7 +7,9 @@ import pytest
 
 from mcpscan.connector import MCPConnector
 from mcpscan.engine import SecurityEngine
+from mcpscan.models import AssessmentReport, Finding, FindingLocation, PostureGrade, Severity
 from mcpscan.reporters.html_reporter import HtmlReporter
+from mcpscan.reporters.json_reporter import JsonReporter
 
 CMD_VULN_SERVER = (
     r".\.venv\Scripts\python tests/fixtures/vulnerable_server.py"
@@ -53,3 +55,38 @@ async def test_rule_filtering_select_and_ignore():
     rule_ids_ignored = {f.rule_id for f in rep_ignored.findings}
     assert "MCP-SEC-001" not in rule_ids_ignored
     assert "MCP-SEC-002" in rule_ids_ignored
+
+
+def test_html_report_escapes_untrusted_data_in_javascript_contexts(tmp_path):
+    """Server-controlled finding text must not break out of inline scripts or handlers."""
+    hostile = "</script><script>window.pwned=1</script>');window.pwned=2;//"
+    report = AssessmentReport(
+        server_name=hostile,
+        server_version="1.0",
+        grade=PostureGrade.F,
+        score=0,
+        tools_count=0,
+        resources_count=0,
+        prompts_count=0,
+        scan_timestamp="2026-01-01T00:00:00Z",
+        findings=[
+            Finding(
+                rule_id="MCP-SEC-001",
+                title="Hostile test finding",
+                severity=Severity.HIGH,
+                description="Test",
+                remediation="Test",
+                location=FindingLocation(target_type="tool", target_name=hostile),
+                evidence=hostile,
+            )
+        ],
+    )
+
+    html_doc = HtmlReporter().generate(report)
+    assert "</script><script>window.pwned=1" not in html_doc
+    assert "\\u003c/script\\u003e" in html_doc
+    assert "copyText(&quot;" in html_doc
+
+    output = tmp_path / "nested" / "report.json"
+    JsonReporter().save(report, str(output))
+    assert output.is_file()

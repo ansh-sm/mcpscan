@@ -6,6 +6,7 @@ import json
 from mcpscan import __version__
 from mcpscan.config import compute_finding_fingerprint
 from mcpscan.models import AssessmentReport, PostureGrade, Severity
+from mcpscan.reporters.file_utils import write_report_text
 
 
 class HtmlReporter:
@@ -33,6 +34,21 @@ class HtmlReporter:
         "MEDIUM": {"fg": "#fde047", "bg": "rgba(253, 224, 71, 0.1)", "border": "#eab308"},
         "LOW": {"fg": "#67e8f9", "bg": "rgba(103, 232, 249, 0.1)", "border": "#06b6d4"},
     }
+
+    @staticmethod
+    def _javascript_argument(value: str) -> str:
+        """Return a value safe for an inline JavaScript call inside an HTML attribute."""
+        return html.escape(json.dumps(value), quote=True)
+
+    @staticmethod
+    def _json_script_payload(value: object) -> str:
+        """Serialize JSON safely for a ``<script type=application/json>`` element."""
+        return (
+            json.dumps(value, indent=2)
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026")
+        )
 
     def generate(self, report: AssessmentReport) -> str:
         """Render AssessmentReport into a high-grade standalone HTML application."""
@@ -80,7 +96,7 @@ class HtmlReporter:
                     <div class="section-label">DETECTED EVIDENCE</div>
                     <div class="code-box">
                         <pre><code>{html.escape(f.evidence)}</code></pre>
-                        <button class="copy-btn" onclick="copyText('{html.escape(f.evidence, quote=True)}')">Copy Evidence</button>
+                        <button class="copy-btn" onclick="copyText({self._javascript_argument(f.evidence)})">Copy Evidence</button>
                     </div>
                 </div>
                 """
@@ -126,7 +142,7 @@ class HtmlReporter:
                             {cwe_badge}
                             {owasp_badge}
                         </div>
-                        <button class="waiver-btn" onclick="copyWaiver('{fp}', '{html.escape(f.location.target_name, quote=True)}')">
+                        <button class="waiver-btn" onclick="copyWaiver('{fp}', {self._javascript_argument(f.location.target_name)})">
                             📋 Copy Waiver Snippet
                         </button>
                     </div>
@@ -141,7 +157,7 @@ class HtmlReporter:
         )
 
         # JSON data payload for dynamic in-browser export
-        report_json_str = json.dumps(report.model_dump(), indent=2)
+        report_json_str = self._json_script_payload(report.model_dump())
 
         return f"""<!DOCTYPE html>
 <html lang="en">
@@ -856,5 +872,4 @@ class HtmlReporter:
     def save(self, report: AssessmentReport, output_path: str) -> None:
         """Render and save HTML report to disk."""
         content = self.generate(report)
-        with open(output_path, "w", encoding="utf-8") as f:
-            f.write(content)
+        write_report_text(output_path, content)

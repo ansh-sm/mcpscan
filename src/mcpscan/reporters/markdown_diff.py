@@ -3,6 +3,7 @@
 
 from mcpscan.diff import DiffReport
 from mcpscan.models import Severity
+from mcpscan.reporters.file_utils import write_report_text
 
 
 class MarkdownDiffReporter:
@@ -93,5 +94,4 @@ class MarkdownDiffReporter:
     def save(self, diff: DiffReport, output_path: str) -> None:
         """Write Markdown diff report to disk."""
         content = self.generate(diff)
-        with open(output_path, "w", encoding="utf-8") as f:
-            f.write(content)
+        write_report_text(output_path, content)

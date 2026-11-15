@@ -3,7 +3,7 @@
 import pytest
 from typer.testing import CliRunner
 
-from mcpscan.cli import app
+from mcpscan.cli import _resolve_scan_settings, app
 from mcpscan.config import (
     SuppressionEntry,
     compute_finding_fingerprint,
@@ -81,6 +81,15 @@ suppress:
     assert not cfg.suppress[0].is_expired
 
 
+def test_load_config_rejects_unknown_keys(tmp_path):
+    """Configuration typos must fail closed instead of silently changing scan behavior."""
+    config_file = tmp_path / ".mcpscan.yml"
+    config_file.write_text("fail_uder: 80\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="fail_uder"):
+        load_config(search_dir=str(tmp_path))
+
+
 def test_suppression_entry_expiry():
     """Expired suppressions return is_expired=True."""
     entry_expired = SuppressionEntry(
@@ -144,3 +153,12 @@ def test_cli_fingerprint_command():
     assert "Finding Fingerprint:" in result.output
     expected_fp = compute_finding_fingerprint("MCP-SEC-002", "shell.command", "inputSchema.command")
     assert expected_fp in result.output
+
+
+def test_cli_settings_honor_config_and_explicit_defaults(tmp_path):
+    """Auto-discovered values apply unless flags are provided, even when equal to old defaults."""
+    (tmp_path / ".mcpscan.yml").write_text("timeout: 9\nfail_under: 90\n", encoding="utf-8")
+    cfg = load_config(search_dir=str(tmp_path))
+
+    assert _resolve_scan_settings(None, None, cfg) == (9, 90)
+    assert _resolve_scan_settings(15, 70, cfg) == (15, 70)

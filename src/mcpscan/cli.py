@@ -36,6 +36,17 @@ markdown_reporter = MarkdownReporter()
 engine = SecurityEngine()
 
 
+def _resolve_scan_settings(timeout: int | None, fail_under: int | None, cfg) -> tuple[int, int]:
+    """Apply CLI-over-config precedence while retaining explicit default values."""
+    effective_timeout = cfg.timeout if timeout is None else timeout
+    effective_fail_under = cfg.fail_under if fail_under is None else fail_under
+    if effective_timeout <= 0:
+        raise typer.BadParameter("--timeout must be greater than zero.")
+    if not 0 <= effective_fail_under <= 100:
+        raise typer.BadParameter("--fail-under must be between 0 and 100.")
+    return effective_timeout, effective_fail_under
+
+
 def version_callback(value: bool):
     if value:
         console.print(f"[bold cyan]mcpscan[/bold cyan] version [bold green]{__version__}[/bold green]")
@@ -93,14 +104,14 @@ def scan(
         "-M",
         help="Path to export portable Markdown security report (PR comments, Slack sharing).",
     ),
-    timeout: int = typer.Option(
-        15,
+    timeout: int | None = typer.Option(
+        None,
         "--timeout",
         "-t",
         help="Connection and enumeration timeout in seconds.",
     ),
-    fail_under: int = typer.Option(
-        70,
+    fail_under: int | None = typer.Option(
+        None,
         "--fail-under",
         help="Exit with non-zero exit code if score falls below this threshold (for CI/CD gates).",
     ),
@@ -126,9 +137,6 @@ def scan(
         raise typer.BadParameter("Choose only one target: --command or --sse.")
     if not command and not sse_url:
         raise typer.BadParameter("Specify a target using --command or --sse.")
-    if timeout <= 0:
-        raise typer.BadParameter("--timeout must be greater than zero.")
-
     # Load configuration (.mcpscan.yml)
     try:
         cfg = load_config(explicit_path=config_file)
@@ -140,8 +148,7 @@ def scan(
         raise typer.Exit(code=1)
 
     # CLI flags override config defaults
-    effective_timeout = timeout if timeout != 15 or not config_file else cfg.timeout
-    effective_fail_under = fail_under if fail_under != 70 or not config_file else cfg.fail_under
+    effective_timeout, effective_fail_under = _resolve_scan_settings(timeout, fail_under, cfg)
 
     sarif_output = sarif_output or cfg.output.sarif
     json_output = json_output or cfg.output.json
@@ -358,6 +365,8 @@ def diff_command(
     ),
 ):
     """Compare two mcpscan JSON reports and analyze posture regressions for CI/CD PR gates."""
+    if fail_under is not None and not 0 <= fail_under <= 100:
+        raise typer.BadParameter("--fail-under must be between 0 and 100.")
     # 1. Load reports
     try:
         baseline = load_report_from_file(baseline_report)

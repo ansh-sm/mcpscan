@@ -4,6 +4,7 @@ import json
 from typing import Any
 
 from mcpscan.models import AssessmentReport
+from mcpscan.reporters.file_utils import write_report_text
 
 
 class JsonReporter:
@@ -16,5 +17,4 @@ class JsonReporter:
     def save(self, report: AssessmentReport, output_path: str) -> None:
         """Write AssessmentReport to a file formatted as JSON."""
         data = self.generate(report)
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+        write_report_text(output_path, json.dumps(data, indent=2))
