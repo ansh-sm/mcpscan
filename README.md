@@ -11,6 +11,16 @@ As the Model Context Protocol becomes the universal standard for LLM application
 
 `mcpscan` connects to any MCP server over **stdio** or **HTTP/SSE**, inspects its declared attack surface, evaluates vulnerabilities against CWE & OWASP Top 10 for LLMs heuristics, and produces actionable terminal scorecards plus **OASIS SARIF 2.1.0**, JSON, Markdown, and HTML reports for CI/CD security gating.
 
+## Hosted Web Scanner
+
+The private hosted interface is available at
+**[mcpscan-security.zestykey1.chatgpt.site](https://mcpscan-security.zestykey1.chatgpt.site)**.
+
+The web application can analyze pasted manifests entirely in the browser and
+connect directly to CORS-enabled HTTPS MCP Streamable HTTP endpoints. It never
+executes arbitrary stdio commands; use the Python CLI for local server scans.
+The auditable static source lives in [`web/`](web/).
+
 ---
 
 ## ⚠️ Scope & Limitations

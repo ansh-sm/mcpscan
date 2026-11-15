@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="MCP-SCAN is a local-first security posture analyzer for Model Context Protocol servers." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <title>MCP-SCAN — Inspect before you connect</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="grid-noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="MCP-SCAN home">
+        <span class="brand-mark">M</span>
+        <span>MCP-SCAN</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#scanner">Scanner</a>
+        <a href="#rules">Rules</a>
+        <a href="#principle">Principle</a>
+      </nav>
+      <a class="github-link" href="https://github.com/ansh-sm/mcpscan" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="eyebrow"><span></span> Local-first security analysis</div>
+        <h1>Inspect the capability.<br /><em>Then grant the trust.</em></h1>
+        <p class="hero-copy">Audit MCP tools, prompts, resources, and schemas before they reach your AI agent. Eight focused checks. Clear evidence. No command execution in the browser.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#scanner">Start a scan</a>
+          <button class="button secondary" id="heroDemo" type="button">Run safe demo</button>
+        </div>
+        <div class="trust-strip" aria-label="Product properties">
+          <span>01 / Browser-local analysis</span>
+          <span>02 / No arbitrary code execution</span>
+          <span>03 / Exportable evidence</span>
+        </div>
+      </section>
+
+      <section class="scanner-shell" id="scanner">
+        <div class="scanner-heading">
+          <div>
+            <span class="section-index">01</span>
+            <h2>Security scanner</h2>
+          </div>
+          <span class="live-pill"><i></i> Ready</span>
+        </div>
+
+        <div class="scanner-grid">
+          <div class="scan-input-panel">
+            <div class="tabs" role="tablist" aria-label="Scan input type">
+              <button class="tab active" id="endpointTab" type="button" role="tab" aria-selected="true">HTTPS endpoint</button>
+              <button class="tab" id="manifestTab" type="button" role="tab" aria-selected="false">Manifest JSON</button>
+            </div>
+
+            <div id="endpointPanel" class="tab-panel" role="tabpanel">
+              <label for="endpoint">Streamable HTTP MCP endpoint</label>
+              <div class="endpoint-row">
+                <input id="endpoint" type="url" inputmode="url" autocomplete="url" placeholder="https://mcp.example.com/mcp" />
+                <button class="button primary compact" id="scanEndpoint" type="button">Scan</button>
+              </div>
+              <p class="field-note">The request goes directly from your browser to the endpoint. The server must allow browser CORS and expose <code>mcp-session-id</code> when sessions are required.</p>
+            </div>
+
+            <div id="manifestPanel" class="tab-panel hidden" role="tabpanel">
+              <label for="manifest">MCP metadata manifest</label>
+              <textarea id="manifest" spellcheck="false" placeholder='{"server_info":{"name":"my-server"},"tools":[],"resources":[],"prompts":[]}'></textarea>
+              <div class="manifest-actions">
+                <button class="button primary compact" id="scanManifest" type="button">Analyze manifest</button>
+                <button class="text-button" id="loadDemo" type="button">Load vulnerable demo</button>
+              </div>
+            </div>
+
+            <div class="privacy-note">
+              <strong>Privacy boundary</strong>
+              <span>Manifest analysis stays in this browser. MCP-SCAN does not upload your schemas to a scanning backend.</span>
+            </div>
+          </div>
+
+          <aside class="score-panel" aria-live="polite">
+            <div class="score-ring" id="scoreRing">
+              <span id="scoreValue">—</span>
+              <small>/ 100</small>
+            </div>
+            <div>
+              <p class="score-label">Posture grade</p>
+              <strong class="grade" id="gradeValue">Not scanned</strong>
+              <p class="score-summary" id="scoreSummary">Choose an endpoint, paste a manifest, or run the safe demo.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="status-message hidden" id="statusMessage" role="status"></div>
+
+        <div class="result-summary hidden" id="resultSummary">
+          <div><span>Server</span><strong id="serverName">—</strong></div>
+          <div><span>Tools</span><strong id="toolsCount">0</strong></div>
+          <div><span>Resources</span><strong id="resourcesCount">0</strong></div>
+          <div><span>Prompts</span><strong id="promptsCount">0</strong></div>
+          <div><span>Findings</span><strong id="findingsCount">0</strong></div>
+          <button class="text-button" id="exportReport" type="button">Export JSON ↓</button>
+        </div>
+
+        <div class="findings hidden" id="findingsSection">
+          <div class="findings-header">
+            <h3>Findings</h3>
+            <div class="severity-legend"><span class="critical">Critical</span><span class="high">High</span><span class="medium">Medium</span><span class="low">Low</span></div>
+          </div>
+          <div id="findingsList"></div>
+        </div>
+      </section>
+
+      <section class="principle" id="principle">
+        <span class="section-index">02 / OPERATING PRINCIPLE</span>
+        <blockquote>“An MCP server is a capability boundary—not a trusted plugin.”</blockquote>
+        <div class="principle-grid">
+          <article><span>Discover</span><h3>Read the declared surface</h3><p>Enumerate tools, resources, prompts, and schemas without invoking the advertised tools.</p></article>
+          <article><span>Analyze</span><h3>Test trust assumptions</h3><p>Look for prompt poisoning, overbroad access, credential exposure, SSRF, and resource exhaustion.</p></article>
+          <article><span>Decide</span><h3>Gate the connection</h3><p>Use evidence and a reproducible score to decide whether the server belongs in your agent workflow.</p></article>
+        </div>
+      </section>
+
+      <section class="rules-section" id="rules">
+        <div class="section-heading"><div><span class="section-index">03</span><h2>Eight focused controls</h2></div><p>Metadata heuristics aligned to realistic MCP trust failures. A clean result is not a security certification.</p></div>
+        <div class="rule-grid">
+          <article><b>001</b><span>Critical</span><h3>Tool poisoning</h3><p>Hidden Unicode, instruction overrides, and control-token injection.</p></article>
+          <article><b>002</b><span>High</span><h3>Command execution</h3><p>Unconstrained shell, command, script, and evaluation parameters.</p></article>
+          <article><b>003</b><span>High</span><h3>Resource traversal</h3><p>Filesystem roots, recursive wildcards, and traversal sequences.</p></article>
+          <article><b>004</b><span>Critical</span><h3>Secret exposure</h3><p>Hardcoded provider keys, access tokens, and credential defaults.</p></article>
+          <article><b>005</b><span>Medium</span><h3>Token exhaustion</h3><p>Unbounded arrays and bulk text capable of consuming context windows.</p></article>
+          <article><b>006</b><span>High</span><h3>SSRF egress</h3><p>URL and webhook inputs without domain or protocol constraints.</p></article>
+          <article><b>007</b><span>High</span><h3>Prompt injection</h3><p>Arguments that directly control roles, system prompts, or directives.</p></article>
+          <article><b>008</b><span>High</span><h3>Resource snooping</h3><p>Declarations exposing environment files, cloud credentials, or SSH data.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="brand"><span class="brand-mark">M</span><span>MCP-SCAN</span></div>
+      <p>Static metadata analysis for safer MCP adoption.</p>
+      <a href="https://github.com/ansh-sm/mcpscan" target="_blank" rel="noreferrer">Apache-2.0 · View source ↗</a>
+    </footer>
+  </body>
+</html>

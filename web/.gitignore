@@ -1,0 +1,14 @@
+# Local hosting and dependency state
+.site-git.bak/
+.starter-backup/
+.sites-runtime/
+.wrangler/
+node_modules/
+node_modules.partial/
+outputs/
+
+# Local secrets and OS metadata
+.env*
+.dev.vars*
+*.pem
+.DS_Store
