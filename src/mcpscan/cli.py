@@ -415,6 +415,11 @@ def diff_command(
         raise typer.Exit(code=1)
 
     # 6. CI/CD Gate evaluations
+    if not (diff_res.baseline_scan_complete and diff_res.current_scan_complete):
+        console.print("[bold red]Comparison incomplete. Results cannot establish improvement.[/bold red]")
+        if fail_on_regression or fail_under is not None:
+            raise typer.Exit(code=2)
+
     if fail_on_regression and diff_res.has_regressions:
         console.print(
             f"[bold red]CI/CD Gate Failed:[/bold red] Posture regression detected "
