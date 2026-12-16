@@ -35,7 +35,7 @@ async def test_advertised_enumeration_failure_marks_scan_incomplete():
         )
     )
     # tools succeeds, prompts fails
-    mock_session.list_tools = AsyncMock(return_value=MagicMock(tools=[]))
+    mock_session.list_tools = AsyncMock(return_value=MagicMock(tools=[], nextCursor=None))
     mock_session.list_prompts = AsyncMock(side_effect=RuntimeError("remote RPC failed"))
 
     manifest = await connector._extract_manifest_from_session(mock_session)
@@ -58,7 +58,7 @@ async def test_unsupported_capability_does_not_mark_incomplete():
             capabilities={"tools": {}},
         )
     )
-    mock_session.list_tools = AsyncMock(return_value=MagicMock(tools=[]))
+    mock_session.list_tools = AsyncMock(return_value=MagicMock(tools=[], nextCursor=None))
     mock_session.list_resources = AsyncMock()
     mock_session.list_prompts = AsyncMock()
 

@@ -23,7 +23,9 @@ class MarkdownDiffReporter:
 
         # 1. Header Banner
         delta_str = f"+{diff.score_delta}" if diff.score_delta > 0 else f"{diff.score_delta}"
-        if diff.has_regressions:
+        if not (diff.baseline_scan_complete and diff.current_scan_complete):
+            status_banner = "> [!WARNING]\n> Incomplete scan. Results cannot establish improvement."
+        elif diff.has_regressions:
             status_banner = (
                 f"> [!CAUTION]\n"
                 f"> **Security Regression Detected:** Score changed by **{delta_str} pts** "

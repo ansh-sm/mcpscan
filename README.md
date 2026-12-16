@@ -208,3 +208,13 @@ Contributions are welcome! Feel free to open an issue or pull request to add new
 ## 📄 License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
+
+
+## Scan completeness
+
+The connector follows pagination for tools, resources and prompts, up to 100
+pages per capability. Repeated cursors and enumeration failures mark the scan
+incomplete. The CLI exits with code 3 for incomplete scans. Scores remain
+heuristic and should only be interpreted alongside the completeness flag.
+
+Remote SSE connections require HTTPS by default. Use `--allow-insecure-http` only when you intentionally accept plaintext transport. Local loopback HTTP remains available.
