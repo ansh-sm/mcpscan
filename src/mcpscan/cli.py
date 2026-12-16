@@ -131,6 +131,9 @@ def scan(
         "-C",
         help="Path to .mcpscan.yml configuration file.",
     ),
+    allow_insecure_http: bool = typer.Option(
+        False, "--allow-insecure-http", help="Allow remote SSE over unencrypted HTTP."
+    ),
 ):
     """Scan an MCP server over stdio or SSE and audit its security posture."""
     if command and sse_url:
@@ -173,7 +176,9 @@ def scan(
 
     console.print("[dim]Connecting and negotiating capabilities...[/dim]")
 
-    connector = MCPConnector(timeout=float(effective_timeout))
+    connector = MCPConnector(
+        timeout=float(effective_timeout), allow_insecure_http=allow_insecure_http
+    )
     try:
         if command:
             manifest = asyncio.run(connector.connect_stdio(command))
