@@ -11,6 +11,8 @@ from mcpscan.rules.sec_007_prompt_template_injection import DynamicPromptInjecti
 from mcpscan.rules.sec_008_sensitive_resource_snooping import (
     SensitiveResourceSnoopingRule,
 )
+from mcpscan.rules.sec_009_ast_sinks import AstUnsafeSinksRule
+from mcpscan.rules.sec_010_behavioral_fuzzing import BehavioralFuzzingRule
 
 # Register default core rules
 registry.register(ToolPoisoningRule)
@@ -21,8 +23,12 @@ registry.register(TokenExhaustionRule)
 registry.register(SSRFNetworkEgressRule)
 registry.register(DynamicPromptInjectionRule)
 registry.register(SensitiveResourceSnoopingRule)
+registry.register(AstUnsafeSinksRule)
+registry.register(BehavioralFuzzingRule)
 
 __all__ = [
+    "AstUnsafeSinksRule",
+    "BehavioralFuzzingRule",
     "BroadResourceURIRule",
     "DynamicPromptInjectionRule",
     "ExcessiveExecutionRule",

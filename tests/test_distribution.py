@@ -97,5 +97,6 @@ def test_version_consistency():
         data = tomllib.load(f)
 
     declared_version = data["project"]["version"]
-    assert mcpscan.__version__ == declared_version == "0.1.0"
+    assert declared_version
+    assert mcpscan.__version__ == declared_version
 

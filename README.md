@@ -43,10 +43,11 @@ cd mcpscan
 pip install -e .
 ```
 
-### 1. Audit a Local MCP Server (stdio)
+### 1. Audit a Local MCP Server (stdio, AST Source & Live Fuzzing)
 
 ```bash
 mcpscan scan -c "python my_mcp_server.py"
+mcpscan scan -c "python my_mcp_server.py" --source ./my_mcp_server.py --fuzz
 ```
 
 ### 2. Audit a Remote MCP Server (HTTP / SSE)
@@ -198,6 +199,8 @@ suppress:
 | **`MCP-SEC-006`** | **SSRF / Unconstrained Network Egress** | `HIGH` | CWE-918<br/>OWASP LLM06 | Identifies unrestricted external URL and webhook parameters that lack protocol constraints, domain whitelists, or internal IP range boundaries (e.g. metadata services). |
 | **`MCP-SEC-007`** | **Prompt Template Injection** | `HIGH` | CWE-77<br/>OWASP LLM01 | Detects sensitive system prompt template arguments (`role`, `system_prompt`, `instructions`) that allow adversaries to hijack system directives. |
 | **`MCP-SEC-008`** | **Sensitive Resource Snooping** | `HIGH` | CWE-538<br/>OWASP LLM06 | Identifies resource declarations targeting sensitive files (`.env`, `.ssh/*`, `/etc/passwd`, AWS/GCP credentials, git credentials) or exposing host environment variables. |
+| **`MCP-SEC-009`** | **Python AST Unsafe Sink** | `HIGH` / `CRITICAL` | CWE-94<br/>OWASP LLM06 | Inspects Python server source code (`--source`) via AST for `subprocess(..., shell=True)`, `os.system`, `eval/exec`, `pickle.loads`, `yaml.load` without `SafeLoader`, and dynamic SQL `.execute()`. |
+| **`MCP-SEC-010`** | **Live Behavioral Fuzzing** | `MEDIUM` / `CRITICAL` | CWE-209<br/>OWASP LLM06 | Opt-in (`--fuzz`) boundary probing of declared tools to detect raw stack trace disclosures, unhandled timeouts, and server-side template evaluation (`{{7*7}}`). |
 
 ---
 

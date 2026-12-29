@@ -63,6 +63,14 @@ class ServerManifest(BaseModel):
     tools: list[dict[str, Any]] = Field(default_factory=list)
     resources: list[dict[str, Any]] = Field(default_factory=list)
     prompts: list[dict[str, Any]] = Field(default_factory=list)
+    source_files: dict[str, str] = Field(
+        default_factory=dict,
+        description="Optional Python source file contents keyed by relative path for AST inspection",
+    )
+    fuzz_results: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Optional live behavioral probe results collected when --fuzz is enabled",
+    )
     scan_complete: bool = Field(
         True,
         description="Whether all supported scan stages completed successfully",

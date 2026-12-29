@@ -11,6 +11,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.sse import sse_client
 from mcp.client.stdio import stdio_client
 
+from mcpscan.fuzzer import probe_tools
 from mcpscan.models import ServerManifest
 
 
@@ -21,11 +22,18 @@ class MCPConnectorError(Exception):
 class MCPConnector:
     """Connector for MCP servers with timeout protection and honest scan status."""
 
-    def __init__(self, timeout: float = 15.0, *, allow_insecure_http: bool = False):
+    def __init__(
+        self,
+        timeout: float = 15.0,
+        *,
+        allow_insecure_http: bool = False,
+        fuzz: bool = False,
+    ):
         if timeout <= 0:
             raise ValueError("timeout must be greater than zero")
         self.timeout = timeout
         self.allow_insecure_http = allow_insecure_http
+        self.fuzz = fuzz
 
     async def connect_stdio(self, command_str: str) -> ServerManifest:
         """Connect over stdio and extract the server's declared attack surface."""
@@ -164,12 +172,20 @@ class MCPConnector:
             except Exception as exc:
                 errors.append(f"prompts enumeration failed ({type(exc).__name__})")
 
+        fuzz_results: list[dict[str, Any]] = []
+        if self.fuzz and tools:
+            try:
+                fuzz_results = await probe_tools(session, tools)
+            except Exception as exc:
+                errors.append(f"behavioral fuzzing failed ({type(exc).__name__})")
+
         return ServerManifest(
             server_info=server_info,
             capabilities=cap_dict,
             tools=tools,
             resources=resources,
             prompts=prompts,
+            fuzz_results=fuzz_results,
             scan_complete=not errors,
             scan_errors=errors,
         )

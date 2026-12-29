@@ -19,6 +19,7 @@ from mcpscan.reporters.markdown_reporter import MarkdownReporter
 from mcpscan.reporters.sarif import SarifReporter
 from mcpscan.reporters.terminal import TerminalReporter
 from mcpscan.reporters.terminal_diff import TerminalDiffReporter
+from mcpscan.source_loader import load_python_sources
 
 app = typer.Typer(
     name="mcpscan",
@@ -134,6 +135,16 @@ def scan(
     allow_insecure_http: bool = typer.Option(
         False, "--allow-insecure-http", help="Allow remote SSE over unencrypted HTTP."
     ),
+    source_path: str | None = typer.Option(
+        None,
+        "--source",
+        help="Optional path to Python server file or directory for AST sink inspection (MCP-SEC-009).",
+    ),
+    fuzz: bool = typer.Option(
+        False,
+        "--fuzz",
+        help="Enable opt-in live behavioral boundary probing on declared tools (MCP-SEC-010).",
+    ),
 ):
     """Scan an MCP server over stdio or SSE and audit its security posture."""
     if command and sse_url:
@@ -177,7 +188,9 @@ def scan(
     console.print("[dim]Connecting and negotiating capabilities...[/dim]")
 
     connector = MCPConnector(
-        timeout=float(effective_timeout), allow_insecure_http=allow_insecure_http
+        timeout=float(effective_timeout),
+        allow_insecure_http=allow_insecure_http,
+        fuzz=fuzz,
     )
     try:
         if command:
@@ -190,6 +203,13 @@ def scan(
     except MCPConnectorError as e:
         console.print(Panel(f"[bold red]Connection Error:[/bold red] {e!s}", border_style="red"))
         raise typer.Exit(code=1)
+
+    if source_path:
+        try:
+            manifest.source_files = load_python_sources(source_path)
+        except Exception as e:
+            console.print(f"[bold red]Source loading error:[/bold red] {e}")
+            raise typer.Exit(code=1)
 
     # Parse rule filters (CLI takes precedence over config)
     if select_rules:
