@@ -25,6 +25,9 @@ class TerminalDiffReporter:
 
     def render(self, diff: DiffReport) -> None:
         """Render complete posture diff breakdown to console."""
+        if not (diff.baseline_scan_complete and diff.current_scan_complete):
+            self.console.print("[bold red]Incomplete scan. Results cannot establish improvement.[/bold red]")
+
         # 1. Delta Summary Panel
         delta_str = f"+{diff.score_delta}" if diff.score_delta > 0 else f"{diff.score_delta}"
         delta_color = "bold green" if diff.score_delta > 0 else ("bold red" if diff.score_delta < 0 else "bold yellow")

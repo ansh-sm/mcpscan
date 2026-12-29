@@ -200,3 +200,21 @@ def test_cli_diff_exports_markdown_and_json(tmp_path, clean_report, vuln_report)
     diff_dict = json.loads(json_out.read_text(encoding="utf-8"))
     assert diff_dict["score_delta"] == -25
     assert len(diff_dict["new_findings"]) == 1
+
+
+def test_incomplete_scan_cannot_resolve_findings_or_pass_gate(tmp_path, clean_report, vuln_report):
+    incomplete = clean_report.model_copy(update={"scan_complete": False, "scan_errors": ["timeout"]})
+    diff = compute_diff(vuln_report, incomplete)
+    assert not diff.is_improved
+    assert not diff.resolved_findings
+    assert "Incomplete scan" in MarkdownDiffReporter().generate(diff)
+    baseline = tmp_path / "baseline.json"
+    current = tmp_path / "current.json"
+    baseline.write_text(vuln_report.model_dump_json(), encoding="utf-8")
+    current.write_text(incomplete.model_dump_json(), encoding="utf-8")
+    assert runner.invoke(app, ["diff", str(baseline), str(current), "--fail-on-regression"]).exit_code == 2
+
+
+def test_incomplete_baseline_cannot_establish_improvement(clean_report, vuln_report):
+    baseline = vuln_report.model_copy(update={"scan_complete": False})
+    assert not compute_diff(baseline, clean_report).is_improved

@@ -12,7 +12,7 @@ Contains deliberate vulnerability vectors matching all 8 registered rules:
 """
 
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP as MCPServer
 
 server = MCPServer("VulnerableHoneypot")
 

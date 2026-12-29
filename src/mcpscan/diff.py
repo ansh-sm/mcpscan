@@ -54,7 +54,8 @@ class DiffReport(BaseModel):
     @property
     def is_improved(self) -> bool:
         """True if score increased and no new findings were introduced."""
-        return self.score_delta > 0 and len(self.new_findings) == 0
+        return (self.baseline_scan_complete and self.current_scan_complete
+                and self.score_delta > 0 and len(self.new_findings) == 0)
 
 
 def _build_fingerprint_map(findings: list[Finding]) -> dict[str, Finding]:
@@ -85,7 +86,8 @@ def compute_diff(
     current_fps = set(current_map.keys())
 
     new_fps = current_fps - baseline_fps
-    resolved_fps = baseline_fps - current_fps
+    # Missing findings cannot be considered resolved when the current scan failed.
+    resolved_fps = baseline_fps - current_fps if current.scan_complete else set()
     common_fps = current_fps & baseline_fps
 
     new_findings = [current_map[fp] for fp in sorted(new_fps)]

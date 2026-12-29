@@ -1,6 +1,6 @@
-"""Quick standalone smoke test server for stdio connectivity using modern MCP 2.x API."""
+"""Quick standalone smoke test server for stdio connectivity using MCP Python SDK."""
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP as MCPServer
 
 server = MCPServer("DemoServer")
 

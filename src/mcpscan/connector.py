@@ -1,9 +1,11 @@
 """Transport harness for establishing resilient connections to MCP servers."""
 
 import asyncio
+import ipaddress
 import shlex
 import sys
 from typing import Any
+from urllib.parse import urlsplit
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.sse import sse_client
@@ -19,10 +21,11 @@ class MCPConnectorError(Exception):
 class MCPConnector:
     """Connector for MCP servers with timeout protection and honest scan status."""
 
-    def __init__(self, timeout: float = 15.0):
+    def __init__(self, timeout: float = 15.0, *, allow_insecure_http: bool = False):
         if timeout <= 0:
             raise ValueError("timeout must be greater than zero")
         self.timeout = timeout
+        self.allow_insecure_http = allow_insecure_http
 
     async def connect_stdio(self, command_str: str) -> ServerManifest:
         """Connect over stdio and extract the server's declared attack surface."""
@@ -43,8 +46,24 @@ class MCPConnector:
 
     async def connect_sse(self, sse_url: str) -> ServerManifest:
         """Connect over HTTP/SSE and extract the server's declared attack surface."""
-        if not sse_url or not sse_url.startswith(("http://", "https://")):
+        try:
+            parsed = urlsplit(sse_url)
+            _ = parsed.port
+        except ValueError as exc:
+            raise MCPConnectorError("Invalid SSE URL.") from exc
+        if (
+            parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
             raise MCPConnectorError("Invalid SSE URL. Must begin with http:// or https://")
+        try:
+            loopback = ipaddress.ip_address(parsed.hostname).is_loopback
+        except ValueError:
+            loopback = parsed.hostname.lower() == "localhost"
+        if parsed.scheme == "http" and not loopback and not self.allow_insecure_http:
+            raise MCPConnectorError("Remote SSE requires HTTPS or explicit insecure HTTP opt-in.")
         try:
             return await asyncio.wait_for(self._run_sse_session(sse_url), timeout=self.timeout)
         except TimeoutError as exc:
@@ -63,6 +82,24 @@ class MCPConnector:
         async with stdio_client(params) as (read_stream, write_stream):
             async with ClientSession(read_stream, write_stream) as session:
                 return await self._extract_manifest_from_session(session)
+
+    @staticmethod
+    async def _list_all(method, field: str):
+        """Yield every page, rejecting repeated cursors and unbounded pagination."""
+        cursor = None
+        seen: set[str] = set()
+        for _ in range(100):
+            result = await method() if cursor is None else await method(cursor=cursor)
+            for item in getattr(result, field):
+                yield item
+            next_cursor = getattr(result, "nextCursor", None)
+            if next_cursor is None or next_cursor == "":
+                return
+            if not isinstance(next_cursor, str) or next_cursor in seen:
+                raise MCPConnectorError("Invalid or repeated pagination cursor.")
+            seen.add(next_cursor)
+            cursor = next_cursor
+        raise MCPConnectorError("Pagination limit exceeded.")
 
     async def _extract_manifest_from_session(self, session: ClientSession) -> ServerManifest:
         """Initialize and enumerate advertised surfaces; record failures explicitly."""
@@ -89,8 +126,7 @@ class MCPConnector:
         tools = []
         if has_tools:
             try:
-                result = await session.list_tools()
-                for tool in result.tools:
+                async for tool in self._list_all(session.list_tools, "tools"):
                     schema = getattr(tool, "input_schema", None) or getattr(tool, "inputSchema", {})
                     if hasattr(schema, "model_dump"):
                         schema = schema.model_dump()
@@ -103,8 +139,7 @@ class MCPConnector:
         resources = []
         if has_resources:
             try:
-                result = await session.list_resources()
-                for resource in result.resources:
+                async for resource in self._list_all(session.list_resources, "resources"):
                     resources.append({
                         "uri": str(resource.uri),
                         "name": resource.name or "",
@@ -117,8 +152,7 @@ class MCPConnector:
         prompts = []
         if has_prompts:
             try:
-                result = await session.list_prompts()
-                for prompt in result.prompts:
+                async for prompt in self._list_all(session.list_prompts, "prompts"):
                     prompts.append({
                         "name": prompt.name,
                         "description": prompt.description or "",
