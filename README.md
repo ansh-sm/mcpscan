@@ -13,8 +13,8 @@ As the Model Context Protocol becomes the universal standard for LLM application
 
 ## Hosted Web Scanner
 
-The private hosted interface is available at
-**[mcpscan-security.zestykey1.chatgpt.site](https://mcpscan-security.zestykey1.chatgpt.site)**.
+The public web scanner is live at
+**[ansh-sm.github.io/mcpscan](https://ansh-sm.github.io/mcpscan/)**.
 
 The web application can analyze pasted manifests entirely in the browser and
 connect directly to CORS-enabled HTTPS MCP Streamable HTTP endpoints. It never

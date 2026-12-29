@@ -27,4 +27,4 @@ The Sites deployment configuration is stored in `.openai/hosting.json`.
 
 ## Production
 
-Private deployment: <https://mcpscan-security.zestykey1.chatgpt.site>
+Public deployment: <https://ansh-sm.github.io/mcpscan/>
